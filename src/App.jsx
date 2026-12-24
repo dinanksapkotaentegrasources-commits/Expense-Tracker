@@ -277,7 +277,7 @@ function App() {
             </section>
           </div>
 
-          <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.6fr)]">
+          <div className="mt-5">
             <section
               className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6"
               id="transactions"
@@ -306,12 +306,6 @@ function App() {
               </div>
             </section>
 
-            <AddExpense
-              balance={balance}
-              onAdd={(expense) =>
-                setExpenses((currentExpenses) => [...currentExpenses, expense])
-              }
-            />
           </div>
             </div>
           )}
