@@ -30,7 +30,7 @@ function Sidebar({ view, onDashboard, onAddExpense, onHistory }) {
             Dashboard
           </button>
           <button
-            className={itemClass(false)}
+            className={itemClass(view === "add")}
             onClick={() => onAddExpense()}
           >
             <span aria-hidden="true">＋</span>

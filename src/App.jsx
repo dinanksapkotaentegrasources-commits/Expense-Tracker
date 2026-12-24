@@ -144,20 +144,25 @@ function App() {
         <Sidebar
           view={view}
           onDashboard={() => setView("dashboard")}
-          onAddExpense={() => {
-            setView("dashboard");
-            setTimeout(() => {
-              document
-                .getElementById("add-expense")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }, 0);
-          }}
+          onAddExpense={() => setView("add")}
           onHistory={() => setView("history")}
         />
 
         <main className="min-w-0 p-4 sm:p-6 lg:p-8">
           {view === "history" ? (
             <History expenses={expenses} income={income} />
+          ) : view === "add" ? (
+            <div className="mx-auto max-w-xl">
+              <AddExpense
+                balance={balance}
+                onAdd={(expense) =>
+                  setExpenses((currentExpenses) => [
+                    ...currentExpenses,
+                    expense,
+                  ])
+                }
+              />
+            </div>
           ) : (
             <div id="dashboard">
           <header className="mb-6">

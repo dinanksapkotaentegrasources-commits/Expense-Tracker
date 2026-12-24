@@ -1,156 +1,230 @@
-import { getExpenseDate, getMonthKey, getMonthLabel } from "../utils/expenseDate";
+import { useState } from "react";
+import ExpenseChart from "./ExpenseChart";
+import { getExpenseDate } from "../utils/expenseDate";
 
-function History({ expenses, income }) {
-  const today = new Date();
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-  const monthKeys = [
+function History({ expenses }) {
+  const [selectedYear, setSelectedYear] = useState(null);
+  const [selectedMonth, setSelectedMonth] = useState(null);
+  const currentYear = new Date().getFullYear();
+  const years = [
     ...new Set([
-      ...expenses.map((expense) => getMonthKey(expense)),
-      ...income.map((entry) => getMonthKey(entry)),
+      currentYear,
+      ...expenses.map((expense) => {
+        const date = getExpenseDate(expense);
+        return date ? date.getFullYear() : null;
+      }),
     ]),
   ]
-    .filter((month) => month && month !== currentMonth)
-    .sort((a, b) => b.localeCompare(a));
+    .filter((year) => year !== null)
+    .sort((a, b) => b - a);
 
-  if (monthKeys.length === 0) {
+  const selectedExpenses = selectedYear
+    ? expenses.filter((expense) => {
+        const date = getExpenseDate(expense);
+        return date && date.getFullYear() === selectedYear;
+      })
+    : [];
+
+  const monthExpenses = selectedMonth !== null
+    ? selectedExpenses.filter((expense) => {
+        const date = getExpenseDate(expense);
+        return date && date.getMonth() === selectedMonth;
+      })
+    : [];
+
+  if (selectedMonth !== null && selectedYear) {
+    const monthName = new Date(
+      selectedYear,
+      selectedMonth,
+      1,
+    ).toLocaleDateString("en-US", { month: "long" });
+
     return (
-      <section className="animate-card-in rounded-2xl bg-[#1c1c1e] p-8 text-center shadow-xl shadow-black/20">
-        <p className="text-5xl" aria-hidden="true">📚</p>
-        <h1 className="mt-4 text-2xl font-bold">History</h1>
-        <p className="mt-2 text-gray-400">No finished months yet.</p>
-      </section>
+      <div className="space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-teal-300">
+              {selectedYear} · {monthName}
+            </p>
+            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
+              Month details
+            </h1>
+          </div>
+          <button
+            className="cursor-pointer rounded-xl border border-gray-700 px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+            onClick={() => setSelectedMonth(null)}
+          >
+            ← Back
+          </button>
+        </header>
+
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.6fr)]">
+          <section className="animate-card-in overflow-hidden rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
+            <h2 className="text-lg font-semibold">Expenses</h2>
+            {monthExpenses.length === 0 ? (
+              <p className="mt-5 rounded-xl border border-dashed border-gray-700 py-8 text-center text-sm text-gray-500">
+                No expenses in this month.
+              </p>
+            ) : (
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="text-gray-500">
+                    <tr>
+                      <th className="pb-3 pr-4 font-medium">Date</th>
+                      <th className="pb-3 pr-4 font-medium">Title</th>
+                      <th className="pb-3 pr-4 font-medium">Category</th>
+                      <th className="pb-3 text-right font-medium">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...monthExpenses]
+                      .sort((a, b) => {
+                        const dateA = getExpenseDate(a);
+                        const dateB = getExpenseDate(b);
+                        return (dateB ? dateB.getTime() : 0) -
+                          (dateA ? dateA.getTime() : 0);
+                      })
+                      .map((expense) => {
+                        const date = getExpenseDate(expense);
+                        const dateLabel = date
+                          ? date.toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })
+                          : "Recent";
+
+                        return (
+                          <tr
+                            key={expense.id}
+                            className="border-t border-gray-800"
+                          >
+                            <td className="py-3 pr-4 text-gray-400">
+                              {dateLabel}
+                            </td>
+                            <td className="py-3 pr-4 font-medium text-white">
+                              {expense.title}
+                            </td>
+                            <td className="py-3 pr-4 text-gray-400">
+                              {expense.category}
+                            </td>
+                            <td className="py-3 text-right font-bold text-white">
+                              Rs. {expense.amount}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
+            <h2 className="text-lg font-semibold">Category chart</h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Where this month&apos;s money went
+            </p>
+            <div className="mt-4">
+              <ExpenseChart expenses={monthExpenses} />
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
+  if (selectedYear) {
+    return (
+      <div className="space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-teal-300">Year overview</p>
+            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
+              {selectedYear}
+            </h1>
+          </div>
+          <button
+            className="cursor-pointer rounded-xl border border-gray-700 px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+            onClick={() => setSelectedYear(null)}
+          >
+            ← Back
+          </button>
+        </header>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 12 }, (_, month) => {
+            const monthExpenses = selectedExpenses.filter((expense) => {
+              const date = getExpenseDate(expense);
+              return date && date.getMonth() === month;
+            });
+            const total = monthExpenses.reduce(
+              (sum, expense) => sum + Number(expense.amount),
+              0,
+            );
+            const monthName = new Date(
+              selectedYear,
+              month,
+              1,
+            ).toLocaleDateString("en-US", { month: "long" });
+
+            return (
+              <button
+                key={month}
+                className="animate-card-in cursor-pointer rounded-2xl bg-[#1c1c1e] p-5 text-left shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+                onClick={() => setSelectedMonth(month)}
+              >
+                <p className="text-sm text-gray-400">{monthName}</p>
+                <p className="mt-2 text-xl font-bold text-teal-300">
+                  Rs. {total}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     );
   }
 
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm font-medium text-teal-300">Past records</p>
+        <p className="text-sm font-medium text-teal-300">Expense history</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">History</h1>
       </header>
 
-      {monthKeys.map((month) => {
-        const monthIncome = income.filter(
-          (entry) => getMonthKey(entry) === month,
-        );
-        const monthExpenses = expenses.filter(
-          (expense) => getMonthKey(expense) === month,
-        );
-        const moneyAdded = monthIncome.reduce(
-          (sum, entry) => sum + Number(entry.amount),
-          0,
-        );
-        const cashSpent = monthExpenses
-          .filter((expense) => expense.paymentType === "cash")
-          .reduce((sum, expense) => sum + Number(expense.amount), 0);
-        const paidShopSpent = expenses
-          .filter(
-            (expense) =>
-              expense.paymentType === "shop" &&
-              expense.paid === true &&
-              expense.paidDate &&
-              expense.paidDate.slice(0, 7) === month,
-          )
-          .reduce((sum, expense) => sum + Number(expense.amount), 0);
-        const totalSpent = monthExpenses.reduce(
-          (sum, expense) => sum + Number(expense.amount),
-          0,
-        );
-        const moneyLeft = moneyAdded - cashSpent - paidShopSpent;
-        const categoryTotals = ["Food", "Travel", "Bills", "Canteen"].map(
-          (name) => ({
-            name,
-            amount: monthExpenses
-              .filter((expense) => expense.category === name)
-              .reduce(
-                (sum, expense) => sum + Number(expense.amount),
-                0,
-              ),
-          }),
-        );
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {years.map((year) => {
+          const yearExpenses = expenses.filter((expense) => {
+            const date = getExpenseDate(expense);
+            return date && date.getFullYear() === year;
+          });
+          const total = yearExpenses.reduce(
+            (sum, expense) => sum + Number(expense.amount),
+            0,
+          );
 
-        return (
-          <section
-            key={month}
-            className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6"
-          >
-            <h2 className="text-xl font-bold">{getMonthLabel(month)}</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl bg-[#121212] p-4">
-                <p className="text-xs text-gray-500">Money added</p>
-                <p className="mt-1 font-bold text-teal-300">Rs. {moneyAdded}</p>
+          return (
+            <button
+              key={year}
+              className="animate-card-in cursor-pointer rounded-2xl bg-[#1c1c1e] p-5 text-left shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+              onClick={() => setSelectedYear(year)}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-lg font-bold">{year}</p>
+                {year === currentYear && (
+                  <span className="rounded-full bg-teal-400/15 px-2 py-1 text-xs font-semibold text-teal-300">
+                    running
+                  </span>
+                )}
               </div>
-              <div className="rounded-xl bg-[#121212] p-4">
-                <p className="text-xs text-gray-500">Total spent</p>
-                <p className="mt-1 font-bold text-white">Rs. {totalSpent}</p>
-              </div>
-              <div className="rounded-xl bg-[#121212] p-4">
-                <p className="text-xs text-gray-500">Money left</p>
-                <p className={`mt-1 font-bold ${moneyLeft < 0 ? "text-red-400" : "text-teal-300"}`}>
-                  Rs. {moneyLeft}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#121212] p-4">
-                <p className="text-xs text-gray-500">Categories</p>
-                {categoryTotals.map((category) => (
-                  <p key={category.name} className="mt-1 text-sm text-gray-300">
-                    {category.name}: Rs. {category.amount}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {monthExpenses.length === 0 ? (
-              <p className="mt-5 text-sm text-gray-500">No expense records.</p>
-            ) : (
-              <ul className="mt-5 space-y-2">
-                {[...monthExpenses]
-                  .sort((a, b) => {
-                    const dateA = getExpenseDate(a);
-                    const dateB = getExpenseDate(b);
-                    return (dateB ? dateB.getTime() : 0) -
-                      (dateA ? dateA.getTime() : 0);
-                  })
-                  .map((expense) => {
-                    const date = getExpenseDate(expense);
-                    const dateLabel = date
-                      ? date.toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                        })
-                      : "Recent";
-                    const isShop = expense.paymentType === "shop";
-                    const status = isShop
-                      ? expense.paid === true
-                        ? "Paid"
-                        : "Due"
-                      : "Paid";
-
-                    return (
-                      <li
-                        key={expense.id}
-                        className="flex items-center justify-between gap-3 rounded-xl bg-[#121212] p-4"
-                      >
-                        <div>
-                          <p className="font-semibold text-white">
-                            {expense.title}
-                          </p>
-                          <p className="mt-1 text-sm text-gray-500">
-                            {dateLabel} · {expense.category} ·{" "}
-                            {isShop ? "Shop" : "Cash"} · {status}
-                          </p>
-                        </div>
-                        <p className="font-bold text-white">
-                          Rs. {expense.amount}
-                        </p>
-                      </li>
-                    );
-                  })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+              <p className="mt-3 text-sm text-gray-400">Total spent</p>
+              <p className="mt-1 text-2xl font-bold text-teal-300">
+                Rs. {total}
+              </p>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
