@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { getExpenseDateKey } from "../utils/expenseDate";
 
 function SpendingChart({ expenses }) {
   const today = new Date();
@@ -24,10 +25,7 @@ function SpendingChart({ expenses }) {
   }
 
   expenses.forEach((expense) => {
-    const date = new Date(Number(expense.id));
-    if (Number.isNaN(date.getTime())) return;
-
-    const dateKey = date.toLocaleDateString("en-CA");
+    const dateKey = getExpenseDateKey(expense);
     const day = data.find((item) => item.dateKey === dateKey);
     const amount = Number(expense.amount);
     if (day && Number.isFinite(amount)) day.amount += amount;

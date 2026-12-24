@@ -5,21 +5,68 @@ import ExpenseList from "./components/ExpenseList";
 import Sidebar from "./components/Sidebar";
 import SpendingChart from "./components/SpendingChart";
 import ExpenseChart from "./components/ExpenseChart";
+import { getExpenseDate, getExpenseDateKey } from "./utils/expenseDate";
 
 function App() {
   const [expenses, setExpenses] = useState(() => {
-    const saved = localStorage.getItem("expenses");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem("expenses");
+      const parsed = saved ? JSON.parse(saved) : [];
+      const validExpense = (expense) =>
+        expense &&
+        typeof expense === "object" &&
+        typeof expense.title === "string" &&
+        Number.isFinite(Number(expense.amount)) &&
+        ["Food", "Travel", "Bills", "Canteen"].includes(expense.category);
+
+      return Array.isArray(parsed) && parsed.every(validExpense)
+        ? parsed
+        : [];
+    } catch {
+      return [];
+    }
   });
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     localStorage.setItem("expenses", JSON.stringify(expenses));
   }, [expenses]);
 
-  const visible =
-    filter === "All" ? expenses : expenses.filter((e) => e.category === filter);
-  const total = visible.reduce((sum, e) => sum + e.amount, 0);
+  const visible = expenses.filter((expense) => {
+    const matchesCategory =
+      filter === "All" || expense.category === filter;
+    const matchesSearch = expense.title
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+  const allTimeTotal = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const sevenDaysAgo = new Date(today);
+  sevenDaysAgo.setDate(today.getDate() - 6);
+  const spentToday = expenses
+    .filter((expense) => getExpenseDateKey(expense) === todayKey)
+    .reduce((sum, expense) => sum + expense.amount, 0);
+  const spentLastSevenDays = expenses
+    .filter((expense) => {
+      const date = getExpenseDate(expense);
+      return date && date >= sevenDaysAgo && date <= new Date();
+    })
+    .reduce((sum, expense) => sum + expense.amount, 0);
+  const categoryTotals = ["Food", "Travel", "Bills", "Canteen"].map((name) => ({
+    name,
+    amount: expenses
+      .filter((expense) => expense.category === name)
+      .reduce((sum, expense) => sum + expense.amount, 0),
+  }));
+  const highestCategory = categoryTotals.reduce(
+    (highest, category) =>
+      category.amount > highest.amount ? category : highest,
+    { name: "No expenses", amount: 0 },
+  );
 
   return (
     <div className="min-h-screen bg-[#2f3035] px-3 py-4 text-white sm:px-6 sm:py-8">
@@ -34,6 +81,30 @@ function App() {
             </h1>
           </header>
 
+          <div className="mb-5 grid gap-4 sm:grid-cols-3">
+            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+              <p className="text-sm text-gray-400">Spent today</p>
+              <p className="mt-2 text-2xl font-bold text-teal-300">
+                Rs. {spentToday}
+              </p>
+            </div>
+            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+              <p className="text-sm text-gray-400">Last 7 days</p>
+              <p className="mt-2 text-2xl font-bold text-teal-300">
+                Rs. {spentLastSevenDays}
+              </p>
+            </div>
+            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+              <p className="text-sm text-gray-400">Highest category</p>
+              <p className="mt-2 text-xl font-bold text-teal-300">
+                {highestCategory.name}
+              </p>
+              <p className="mt-1 text-sm text-gray-500">
+                Rs. {highestCategory.amount}
+              </p>
+            </div>
+          </div>
+
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.75fr)]">
             <section className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
@@ -45,10 +116,10 @@ function App() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-400">
-                    {filter === "All" ? "Total spent" : `${filter} spent`}
+                    All-time total
                   </p>
                   <p className="mt-1 text-2xl font-bold text-teal-300">
-                    Rs. {total}
+                    Rs. {allTimeTotal}
                   </p>
                 </div>
               </div>
@@ -78,6 +149,13 @@ function App() {
                 Your newest transactions first
               </p>
               <div className="mt-5">
+                <input
+                  className="mb-4 w-full rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none transition placeholder:text-gray-600 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
+                  type="search"
+                  placeholder="Search expenses..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
                 <Filter selected={filter} onSelect={setFilter} />
                 <ExpenseList
                   expenses={visible}

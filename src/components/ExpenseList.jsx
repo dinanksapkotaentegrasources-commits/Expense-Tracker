@@ -1,3 +1,5 @@
+import { getExpenseDate } from "../utils/expenseDate";
+
 function ExpenseList({ expenses, onDelete }) {
   if (expenses.length === 0) {
     return (
@@ -12,15 +14,21 @@ function ExpenseList({ expenses, onDelete }) {
 
   return (
     <ul className="mt-5 space-y-3">
-      {[...expenses].reverse().map((e) => {
+      {[...expenses]
+        .sort((a, b) => {
+          const dateA = getExpenseDate(a);
+          const dateB = getExpenseDate(b);
+          return (dateB ? dateB.getTime() : 0) - (dateA ? dateA.getTime() : 0);
+        })
+        .map((e) => {
         const icons = {
           Food: "🍔",
           Travel: "🚌",
           Bills: "🧾",
           Canteen: "☕",
         };
-        const date = new Date(Number(e.id));
-        const dateLabel = Number.isNaN(date.getTime())
+        const date = getExpenseDate(e);
+        const dateLabel = !date
           ? "Recent"
           : date.toLocaleDateString("en-US", {
               month: "short",
@@ -45,14 +53,18 @@ function ExpenseList({ expenses, onDelete }) {
               <p className="font-bold text-white">Rs. {e.amount}</p>
               <button
                 className="mt-1 cursor-pointer rounded-lg px-2 py-1 text-sm font-medium text-red-400 transition duration-150 hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-400/20 active:scale-95"
-                onClick={() => onDelete(e.id)}
+                onClick={() => {
+                  if (window.confirm("Delete this expense?")) {
+                    onDelete(e.id);
+                  }
+                }}
               >
                 Delete
               </button>
             </div>
           </li>
         );
-      })}
+        })}
     </ul>
   );
 }
