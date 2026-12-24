@@ -5,6 +5,9 @@ import ExpenseList from "./components/ExpenseList";
 import Sidebar from "./components/Sidebar";
 import SpendingChart from "./components/SpendingChart";
 import ExpenseChart from "./components/ExpenseChart";
+import AddMoney from "./components/AddMoney";
+import MoneyHistory from "./components/MoneyHistory";
+import ShopSection from "./components/ShopSection";
 import { getExpenseDate, getExpenseDateKey } from "./utils/expenseDate";
 
 function App() {
@@ -15,6 +18,7 @@ function App() {
       const validExpense = (expense) =>
         expense &&
         typeof expense === "object" &&
+        Number.isFinite(Number(expense.id)) &&
         typeof expense.title === "string" &&
         Number.isFinite(Number(expense.amount)) &&
         ["Food", "Travel", "Bills", "Canteen"].includes(expense.category);
@@ -28,10 +32,34 @@ function App() {
   });
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [income, setIncome] = useState(() => {
+    try {
+      const saved = localStorage.getItem("income");
+      const parsed = saved ? JSON.parse(saved) : [];
+      const validIncome = (entry) =>
+        entry &&
+        typeof entry === "object" &&
+        Number.isFinite(Number(entry.id)) &&
+        Number.isFinite(Number(entry.amount)) &&
+        Number(entry.amount) > 0 &&
+        (entry.note === undefined || typeof entry.note === "string");
+
+      return Array.isArray(parsed) && parsed.every(validIncome)
+        ? parsed
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [incomeError, setIncomeError] = useState("");
 
   useEffect(() => {
     localStorage.setItem("expenses", JSON.stringify(expenses));
   }, [expenses]);
+
+  useEffect(() => {
+    localStorage.setItem("income", JSON.stringify(income));
+  }, [income]);
 
   const visible = expenses.filter((expense) => {
     const matchesCategory =
@@ -41,7 +69,31 @@ function App() {
       .includes(search.trim().toLowerCase());
     return matchesCategory && matchesSearch;
   });
-  const allTimeTotal = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const allTimeTotal = expenses.reduce(
+    (sum, expense) => sum + Number(expense.amount),
+    0,
+  );
+  const totalIncome = income.reduce(
+    (sum, entry) => sum + Number(entry.amount),
+    0,
+  );
+  const cashExpenses = expenses
+    .filter((expense) => expense.paymentType === "cash")
+    .reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const paidShopExpenses = expenses
+    .filter(
+      (expense) =>
+        expense.paymentType === "shop" && expense.paid === true,
+    )
+    .reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const balance = totalIncome - cashExpenses - paidShopExpenses;
+  const shopDue = expenses
+    .filter(
+      (expense) =>
+        expense.paymentType === "shop" && expense.paid !== true,
+    )
+    .reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const moneyLeftAfterShop = balance - shopDue;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -49,18 +101,18 @@ function App() {
   sevenDaysAgo.setDate(today.getDate() - 6);
   const spentToday = expenses
     .filter((expense) => getExpenseDateKey(expense) === todayKey)
-    .reduce((sum, expense) => sum + expense.amount, 0);
+    .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const spentLastSevenDays = expenses
     .filter((expense) => {
       const date = getExpenseDate(expense);
       return date && date >= sevenDaysAgo && date <= new Date();
     })
-    .reduce((sum, expense) => sum + expense.amount, 0);
+    .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const categoryTotals = ["Food", "Travel", "Bills", "Canteen"].map((name) => ({
     name,
     amount: expenses
       .filter((expense) => expense.category === name)
-      .reduce((sum, expense) => sum + expense.amount, 0),
+      .reduce((sum, expense) => sum + Number(expense.amount), 0),
   }));
   const highestCategory = categoryTotals.reduce(
     (highest, category) =>
@@ -80,6 +132,76 @@ function App() {
               Welcome back
             </h1>
           </header>
+
+          <div className="mb-5 grid gap-4 sm:grid-cols-3">
+            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+              <p className="text-sm text-gray-400">My money</p>
+              <p className="mt-2 text-2xl font-bold text-teal-300">
+                Rs. {balance}
+              </p>
+            </div>
+            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+              <p className="text-sm text-gray-400">Shop due</p>
+              <p className="mt-2 text-2xl font-bold text-amber-300">
+                Rs. {shopDue}
+              </p>
+            </div>
+            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+              <p className="text-sm text-gray-400">
+                Money left after paying the shop
+              </p>
+              <p
+                className={`mt-2 text-2xl font-bold ${moneyLeftAfterShop < 0 ? "text-red-400" : "text-teal-300"}`}
+              >
+                Rs. {moneyLeftAfterShop}
+              </p>
+            </div>
+          </div>
+
+          <div className="mb-5 grid gap-5 xl:grid-cols-3">
+            <AddMoney
+              onAdd={(entry) => {
+                setIncome((currentIncome) => [...currentIncome, entry]);
+                setIncomeError("");
+              }}
+            />
+            <MoneyHistory
+              income={income}
+              error={incomeError}
+              onDelete={(id) => {
+                const entry = income.find((item) => item.id === id);
+                if (!entry) return;
+
+                const nextBalance = balance - Number(entry.amount);
+                if (nextBalance < 0) {
+                  setIncomeError(
+                    "Cannot delete this money. Your balance would be negative.",
+                  );
+                  return;
+                }
+
+                setIncome((currentIncome) =>
+                  currentIncome.filter((item) => item.id !== id),
+                );
+                setIncomeError("");
+              }}
+            />
+            <ShopSection
+              expenses={expenses}
+              balance={balance}
+              onPayAll={() => {
+                const now = new Date();
+                const paidDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+                setExpenses((currentExpenses) =>
+                  currentExpenses.map((expense) =>
+                    expense.paymentType === "shop" && expense.paid !== true
+                      ? { ...expense, paid: true, paidDate }
+                      : expense,
+                  ),
+                );
+              }}
+            />
+          </div>
 
           <div className="mb-5 grid gap-4 sm:grid-cols-3">
             <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
@@ -169,6 +291,7 @@ function App() {
             </section>
 
             <AddExpense
+              balance={balance}
               onAdd={(expense) =>
                 setExpenses((currentExpenses) => [...currentExpenses, expense])
               }

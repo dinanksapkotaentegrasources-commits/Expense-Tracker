@@ -34,6 +34,8 @@ function ExpenseList({ expenses, onDelete }) {
               month: "short",
               day: "numeric",
             });
+        const isShop = e.paymentType === "shop";
+        const isPaid = e.paid === true;
 
         return (
           <li
@@ -48,6 +50,13 @@ function ExpenseList({ expenses, onDelete }) {
               <p className="mt-1 text-sm text-gray-500">
                 {e.category} · {dateLabel}
               </p>
+              {isShop && (
+                <span
+                  className={`mt-2 inline-block rounded-full px-2 py-1 text-xs font-semibold ${isPaid ? "bg-teal-400/15 text-teal-300" : "bg-amber-300/15 text-amber-300"}`}
+                >
+                  {isPaid ? "Paid" : "Due"}
+                </span>
+              )}
             </div>
             <div className="shrink-0 text-right">
               <p className="font-bold text-white">Rs. {e.amount}</p>
