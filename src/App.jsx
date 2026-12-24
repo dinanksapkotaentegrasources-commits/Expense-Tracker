@@ -7,7 +7,13 @@ import SpendingChart from "./components/SpendingChart";
 import ExpenseChart from "./components/ExpenseChart";
 import AddMoney from "./components/AddMoney";
 import ShopSection from "./components/ShopSection";
-import { getExpenseDate, getExpenseDateKey } from "./utils/expenseDate";
+import History from "./components/History";
+import {
+  getExpenseDate,
+  getExpenseDateKey,
+  getMonthKey,
+  getMonthLabel,
+} from "./utils/expenseDate";
 
 function App() {
   const [expenses, setExpenses] = useState(() => {
@@ -31,6 +37,7 @@ function App() {
   });
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [view, setView] = useState("dashboard");
   const [income, setIncome] = useState(() => {
     try {
       const saved = localStorage.getItem("income");
@@ -59,7 +66,16 @@ function App() {
     localStorage.setItem("income", JSON.stringify(income));
   }, [income]);
 
-  const visible = expenses.filter((expense) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  const currentMonthExpenses = expenses.filter(
+    (expense) => getMonthKey(expense) === currentMonth,
+  );
+  const currentMonthIncome = income.filter(
+    (entry) => getMonthKey(entry) === currentMonth,
+  );
+  const visible = currentMonthExpenses.filter((expense) => {
     const matchesCategory =
       filter === "All" || expense.category === filter;
     const matchesSearch = expense.title
@@ -67,21 +83,28 @@ function App() {
       .includes(search.trim().toLowerCase());
     return matchesCategory && matchesSearch;
   });
-  const allTimeTotal = expenses.reduce(
+  const allTimeTotal = currentMonthExpenses.reduce(
     (sum, expense) => sum + Number(expense.amount),
     0,
   );
-  const totalIncome = income.reduce(
+  const totalIncome = currentMonthIncome.reduce(
     (sum, entry) => sum + Number(entry.amount),
     0,
   );
   const cashExpenses = expenses
-    .filter((expense) => expense.paymentType === "cash")
+    .filter(
+      (expense) =>
+        expense.paymentType === "cash" &&
+        getMonthKey(expense) === currentMonth,
+    )
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const paidShopExpenses = expenses
     .filter(
       (expense) =>
-        expense.paymentType === "shop" && expense.paid === true,
+        expense.paymentType === "shop" &&
+        expense.paid === true &&
+        expense.paidDate &&
+        expense.paidDate.slice(0, 7) === currentMonth,
     )
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const balance = totalIncome - cashExpenses - paidShopExpenses;
@@ -91,15 +114,13 @@ function App() {
         expense.paymentType === "shop" && expense.paid !== true,
     )
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(today.getDate() - 6);
-  const spentToday = expenses
+  const spentToday = currentMonthExpenses
     .filter((expense) => getExpenseDateKey(expense) === todayKey)
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
-  const spentLastSevenDays = expenses
+  const spentLastSevenDays = currentMonthExpenses
     .filter((expense) => {
       const date = getExpenseDate(expense);
       return date && date >= sevenDaysAgo && date <= new Date();
@@ -107,7 +128,7 @@ function App() {
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const categoryTotals = ["Food", "Travel", "Bills", "Canteen"].map((name) => ({
     name,
-    amount: expenses
+    amount: currentMonthExpenses
       .filter((expense) => expense.category === name)
       .reduce((sum, expense) => sum + Number(expense.amount), 0),
   }));
@@ -120,11 +141,29 @@ function App() {
   return (
     <div className="min-h-screen bg-[#2f3035] px-3 py-4 text-white sm:px-6 sm:py-8">
       <div className="mx-auto max-w-[1400px] overflow-hidden rounded-2xl bg-[#121212] lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
-        <Sidebar />
+        <Sidebar
+          view={view}
+          onDashboard={() => setView("dashboard")}
+          onAddExpense={() => {
+            setView("dashboard");
+            setTimeout(() => {
+              document
+                .getElementById("add-expense")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }, 0);
+          }}
+          onHistory={() => setView("history")}
+        />
 
-        <main className="min-w-0 p-4 sm:p-6 lg:p-8" id="dashboard">
+        <main className="min-w-0 p-4 sm:p-6 lg:p-8">
+          {view === "history" ? (
+            <History expenses={expenses} income={income} />
+          ) : (
+            <div id="dashboard">
           <header className="mb-6">
-            <p className="text-sm font-medium text-teal-300">Expense dashboard</p>
+            <p className="text-sm font-medium text-teal-300">
+              {getMonthLabel(currentMonth)}
+            </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
               Welcome back
             </h1>
@@ -150,6 +189,13 @@ function App() {
               onAdd={(entry) => {
                 setIncome((currentIncome) => [...currentIncome, entry]);
               }}
+              onUndo={(id) =>
+                setIncome((currentIncome) =>
+                  currentIncome.filter((entry) => entry.id !== id),
+                )
+              }
+              currentMonthIncome={currentMonthIncome}
+              balance={balance}
             />
             <ShopSection
               expenses={expenses}
@@ -203,7 +249,7 @@ function App() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-400">
-                    All-time total
+                    This month total
                   </p>
                   <p className="mt-1 text-2xl font-bold text-teal-300">
                     Rs. {allTimeTotal}
@@ -211,7 +257,7 @@ function App() {
                 </div>
               </div>
               <div className="mt-5">
-                <SpendingChart expenses={expenses} />
+                <SpendingChart expenses={currentMonthExpenses} />
               </div>
             </section>
 
@@ -221,7 +267,7 @@ function App() {
                 Spending by category
               </p>
               <div className="mt-4">
-                <ExpenseChart expenses={expenses} />
+                <ExpenseChart expenses={currentMonthExpenses} />
               </div>
             </section>
           </div>
@@ -262,6 +308,8 @@ function App() {
               }
             />
           </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

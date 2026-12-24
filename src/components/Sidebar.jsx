@@ -1,7 +1,13 @@
-function Sidebar() {
+function Sidebar({ view, onDashboard, onAddExpense, onHistory }) {
+  const itemClass = (active) =>
+    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${active
+      ? "bg-teal-400/15 text-teal-300"
+      : "text-gray-400 hover:bg-gray-800 hover:text-white"
+    }`;
+
   return (
-    <aside className="hidden border-r border-gray-800 bg-[#121212] p-6 lg:block">
-      <div className="sticky top-8">
+    <aside className="border-b border-gray-800 bg-[#121212] p-4 lg:min-h-full lg:border-b-0 lg:border-r lg:p-6">
+      <div className="lg:sticky lg:top-8">
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
@@ -15,25 +21,28 @@ function Sidebar() {
           </div>
         </div>
 
-        <nav className="mt-10 flex flex-col gap-2" aria-label="Main navigation">
-          <a
-            href="#dashboard"
-            className="rounded-xl bg-teal-400/15 px-4 py-3 text-sm font-medium text-teal-300 transition hover:bg-teal-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+        <nav className="mt-4 flex gap-2 overflow-x-auto lg:mt-10 lg:flex-col" aria-label="Main navigation">
+          <button
+            className={itemClass(view === "dashboard")}
+            onClick={() => onDashboard()}
           >
+            <span aria-hidden="true">▦</span>
             Dashboard
-          </a>
-          <a
-            href="#add-expense"
-            className="rounded-xl px-4 py-3 text-sm font-medium text-gray-400 transition hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+          </button>
+          <button
+            className={itemClass(false)}
+            onClick={() => onAddExpense()}
           >
+            <span aria-hidden="true">＋</span>
             Add Expense
-          </a>
-          <a
-            href="#transactions"
-            className="rounded-xl px-4 py-3 text-sm font-medium text-gray-400 transition hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+          </button>
+          <button
+            className={itemClass(view === "history")}
+            onClick={() => onHistory()}
           >
-            Transactions
-          </a>
+            <span aria-hidden="true">◷</span>
+            History
+          </button>
         </nav>
       </div>
     </aside>
