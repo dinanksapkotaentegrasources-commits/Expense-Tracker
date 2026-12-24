@@ -6,32 +6,48 @@ function AddExpense({ onAdd }) {
   const [category, setCategory] = useState("Food");
 
   return (
-    <div className="mt-4 flex flex-col gap-2">
-      <input
-        className="rounded border p-2"
-        placeholder="What did you buy?"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <input
-        className="rounded border p-2"
-        type="number"
-        placeholder="Amount"
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-      />
-      <select
-        className="rounded border p-2"
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-      >
-        <option>Food</option>
-        <option>Travel</option>
-        <option>Bills</option>
-        <option>Canteen</option>
-      </select>
+    <section
+      className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6"
+      id="add-expense"
+    >
+      <h2 className="text-lg font-semibold">Add an expense</h2>
+      <p className="mt-1 text-sm text-gray-400">Record a new transaction</p>
+      <div className="mt-4 flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-300">
+          Title
+          <input
+            className="rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none transition placeholder:text-gray-600 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
+            placeholder="What did you buy?"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-300">
+          Amount
+          <input
+            className="rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none transition placeholder:text-gray-600 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
+            type="number"
+            placeholder="Amount"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-300">
+          Category
+          <select
+            className="rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option>Food</option>
+            <option>Travel</option>
+            <option>Bills</option>
+            <option>Canteen</option>
+          </select>
+        </label>
+      </div>
       <button
-        className="cursor-pointer rounded bg-indigo-600 p-2 text-white"
+        className="mt-5 w-full cursor-pointer rounded-xl bg-teal-400 px-4 py-3 font-semibold text-gray-950 transition duration-150 hover:bg-teal-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/30 active:scale-95"
         onClick={() => {
           if (title.trim() === "" || Number(amount) <= 0) return;
           onAdd({ id: Date.now(), title, amount: Number(amount), category });
@@ -39,9 +55,9 @@ function AddExpense({ onAdd }) {
           setAmount("");
         }}
       >
-        Add expense
+        + Add expense
       </button>
-    </div>
+    </section>
   );
 }
 
