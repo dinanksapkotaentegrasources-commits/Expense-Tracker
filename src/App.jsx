@@ -6,7 +6,6 @@ import Sidebar from "./components/Sidebar";
 import SpendingChart from "./components/SpendingChart";
 import ExpenseChart from "./components/ExpenseChart";
 import AddMoney from "./components/AddMoney";
-import MoneyHistory from "./components/MoneyHistory";
 import ShopSection from "./components/ShopSection";
 import { getExpenseDate, getExpenseDateKey } from "./utils/expenseDate";
 
@@ -51,7 +50,6 @@ function App() {
       return [];
     }
   });
-  const [incomeError, setIncomeError] = useState("");
 
   useEffect(() => {
     localStorage.setItem("expenses", JSON.stringify(expenses));
@@ -93,7 +91,6 @@ function App() {
         expense.paymentType === "shop" && expense.paid !== true,
     )
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
-  const moneyLeftAfterShop = balance - shopDue;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -133,7 +130,7 @@ function App() {
             </h1>
           </header>
 
-          <div className="mb-5 grid gap-4 sm:grid-cols-3">
+          <div className="mb-5 grid gap-4 sm:grid-cols-2">
             <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
               <p className="text-sm text-gray-400">My money</p>
               <p className="mt-2 text-2xl font-bold text-teal-300">
@@ -146,44 +143,12 @@ function App() {
                 Rs. {shopDue}
               </p>
             </div>
-            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
-              <p className="text-sm text-gray-400">
-                Money left after paying the shop
-              </p>
-              <p
-                className={`mt-2 text-2xl font-bold ${moneyLeftAfterShop < 0 ? "text-red-400" : "text-teal-300"}`}
-              >
-                Rs. {moneyLeftAfterShop}
-              </p>
-            </div>
           </div>
 
-          <div className="mb-5 grid gap-5 xl:grid-cols-3">
+          <div className="mb-5 grid gap-5 xl:grid-cols-2">
             <AddMoney
               onAdd={(entry) => {
                 setIncome((currentIncome) => [...currentIncome, entry]);
-                setIncomeError("");
-              }}
-            />
-            <MoneyHistory
-              income={income}
-              error={incomeError}
-              onDelete={(id) => {
-                const entry = income.find((item) => item.id === id);
-                if (!entry) return;
-
-                const nextBalance = balance - Number(entry.amount);
-                if (nextBalance < 0) {
-                  setIncomeError(
-                    "Cannot delete this money. Your balance would be negative.",
-                  );
-                  return;
-                }
-
-                setIncome((currentIncome) =>
-                  currentIncome.filter((item) => item.id !== id),
-                );
-                setIncomeError("");
               }}
             />
             <ShopSection
