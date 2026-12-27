@@ -9,17 +9,15 @@ import {
 } from "recharts";
 import { getExpenseDateKey } from "../utils/expenseDate";
 
-function SpendingChart({ expenses }) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
+function SpendingChart({ expenses, month }) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const lastDay = new Date(year, monthNumber, 0).getDate();
   const data = [];
-  for (let i = 6; i >= 0; i -= 1) {
-    const date = new Date(today);
-    date.setDate(today.getDate() - i);
+
+  for (let day = 1; day <= lastDay; day += 1) {
     data.push({
-      day: date.toLocaleDateString("en-US", { weekday: "short" }),
-      dateKey: date.toLocaleDateString("en-CA"),
+      day: String(day),
+      dateKey: `${month}-${String(day).padStart(2, "0")}`,
       amount: 0,
     });
   }
@@ -34,14 +32,6 @@ function SpendingChart({ expenses }) {
   const reduceMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (expenses.length === 0) {
-    return (
-      <div className="flex h-[260px] items-center justify-center text-center text-sm text-gray-400">
-        No spending data yet. Add an expense to see your week.
-      </div>
-    );
-  }
 
   return (
     <div className="h-[260px] w-full text-gray-500 lg:text-gray-400">

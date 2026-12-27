@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import AddExpense from "./components/AddExpense";
 import Filter from "./components/Filter";
 import ExpenseList from "./components/ExpenseList";
@@ -9,8 +9,8 @@ import AddMoney from "./components/AddMoney";
 import ShopSection from "./components/ShopSection";
 import History from "./components/History";
 import {
-  getExpenseDate,
   getExpenseDateKey,
+  getDateString,
   getMonthKey,
   getMonthLabel,
 } from "./utils/expenseDate";
@@ -38,6 +38,13 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [view, setView] = useState("dashboard");
+  const [currentDateKey, setCurrentDateKey] = useState(() =>
+    getDateString(new Date()),
+  );
+  const [expenseDate, setExpenseDate] = useState(() =>
+    getDateString(new Date()),
+  );
+  const currentDateRef = useRef(currentDateKey);
   const [income, setIncome] = useState(() => {
     try {
       const saved = localStorage.getItem("income");
@@ -66,9 +73,20 @@ function App() {
     localStorage.setItem("income", JSON.stringify(income));
   }, [income]);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const nextDateKey = getDateString(new Date());
+      if (currentDateRef.current !== nextDateKey) {
+        currentDateRef.current = nextDateKey;
+        setCurrentDateKey(nextDateKey);
+        setExpenseDate(nextDateKey);
+      }
+    }, 60000);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
+  const currentMonth = currentDateKey.slice(0, 7);
   const currentMonthExpenses = expenses.filter(
     (expense) => getMonthKey(expense) === currentMonth,
   );
@@ -111,17 +129,8 @@ function App() {
         expense.paymentType === "shop" && expense.paid !== true,
     )
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
-  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const sevenDaysAgo = new Date(today);
-  sevenDaysAgo.setDate(today.getDate() - 6);
   const spentToday = currentMonthExpenses
-    .filter((expense) => getExpenseDateKey(expense) === todayKey)
-    .reduce((sum, expense) => sum + Number(expense.amount), 0);
-  const spentLastSevenDays = currentMonthExpenses
-    .filter((expense) => {
-      const date = getExpenseDate(expense);
-      return date && date >= sevenDaysAgo && date <= new Date();
-    })
+    .filter((expense) => getExpenseDateKey(expense) === currentDateKey)
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const categoryTotals = ["Food", "Travel", "Bills", "Canteen"].map((name) => ({
     name,
@@ -154,6 +163,9 @@ function App() {
             <div className="mx-auto max-w-xl px-4 pt-4 lg:px-0 lg:pt-0">
               <AddExpense
                 balance={balance}
+                currentDate={currentDateKey}
+                date={expenseDate}
+                onDateChange={setExpenseDate}
                 onAdd={(expense) =>
                   setExpenses((currentExpenses) => [
                     ...currentExpenses,
@@ -242,17 +254,11 @@ function App() {
             />
           </div>
 
-          <div className="mb-5 grid gap-4 lg:grid-cols-3">
+          <div className="mb-5 grid gap-4 lg:grid-cols-2">
             <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
               <p className="text-sm text-gray-500 lg:text-gray-400">Spent today</p>
               <p className="mt-2 text-2xl font-bold text-violet-700 lg:text-teal-300">
                 Rs. {spentToday}
-              </p>
-            </div>
-            <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
-              <p className="text-sm text-gray-500 lg:text-gray-400">Last 7 days</p>
-              <p className="mt-2 text-2xl font-bold text-violet-700 lg:text-teal-300">
-                Rs. {spentLastSevenDays}
               </p>
             </div>
             <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
@@ -272,7 +278,7 @@ function App() {
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 lg:text-white">Spending summary</h2>
                   <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
-                    Daily spending for the last 7 days
+                    Daily spending for this month
                   </p>
                 </div>
                 <div className="text-right">
@@ -285,7 +291,10 @@ function App() {
                 </div>
               </div>
               <div className="mt-5">
-                <SpendingChart expenses={currentMonthExpenses} />
+                <SpendingChart
+                  expenses={currentMonthExpenses}
+                  month={currentMonth}
+                />
               </div>
             </section>
 

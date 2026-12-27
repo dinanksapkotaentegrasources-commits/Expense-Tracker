@@ -1,12 +1,15 @@
 import { useState } from "react";
 
-function AddExpense({ onAdd, balance }) {
-  const today = new Date();
-  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+function AddExpense({
+  onAdd,
+  balance,
+  currentDate,
+  date,
+  onDateChange,
+}) {
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
-  const [date, setDate] = useState(todayString);
   const [paymentType, setPaymentType] = useState("cash");
   const [error, setError] = useState("");
 
@@ -61,9 +64,9 @@ function AddExpense({ onAdd, balance }) {
           <input
             className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100 lg:border-gray-700 lg:bg-[#121212] lg:text-white lg:focus:border-teal-400 lg:focus:ring-teal-400/10"
             type="date"
-            max={todayString}
+            max={currentDate}
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => onDateChange(e.target.value)}
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-700 lg:text-gray-300">
@@ -107,7 +110,7 @@ function AddExpense({ onAdd, balance }) {
           });
           setTitle("");
           setAmount("");
-          setDate(todayString);
+          onDateChange(currentDate);
           setPaymentType("cash");
           setError("");
         }}

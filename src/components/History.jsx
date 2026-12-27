@@ -1,6 +1,10 @@
 import { useState } from "react";
 import ExpenseChart from "./ExpenseChart";
-import { getExpenseDate } from "../utils/expenseDate";
+import SpendingChart from "./SpendingChart";
+import {
+  getExpenseDate,
+  getExpenseDateKey,
+} from "../utils/expenseDate";
 
 function History({ expenses }) {
   const [selectedYear, setSelectedYear] = useState(null);
@@ -33,6 +37,34 @@ function History({ expenses }) {
     : [];
 
   if (selectedMonth !== null && selectedYear) {
+    const monthKey = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}`;
+    const dayGroups = [...monthExpenses]
+      .sort((a, b) => {
+        const dateA = getExpenseDate(a);
+        const dateB = getExpenseDate(b);
+        return (dateB ? dateB.getTime() : 0) -
+          (dateA ? dateA.getTime() : 0);
+      })
+      .reduce((groups, expense) => {
+        const dateKey = getExpenseDateKey(expense);
+        const existingGroup = groups.find((group) => group.dateKey === dateKey);
+        const amount = Number(expense.amount);
+
+        if (existingGroup) {
+          existingGroup.expenses.push(expense);
+          existingGroup.total += amount;
+        } else {
+          groups.push({
+            dateKey,
+            date: getExpenseDate(expense),
+            expenses: [expense],
+            total: amount,
+          });
+        }
+
+        return groups;
+      }, [])
+      .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
     const monthName = new Date(
       selectedYear,
       selectedMonth,
@@ -58,6 +90,16 @@ function History({ expenses }) {
           </button>
         </header>
 
+        <section className="animate-card-in rounded-2xl bg-white p-5 text-gray-900 shadow-sm lg:bg-[#1c1c1e] lg:text-white lg:shadow-xl lg:shadow-black/20 sm:p-6">
+          <h2 className="text-lg font-semibold">Spending summary</h2>
+          <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
+            Daily spending for this month
+          </p>
+          <div className="mt-4">
+            <SpendingChart expenses={monthExpenses} month={monthKey} />
+          </div>
+        </section>
+
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.6fr)]">
           <section className="animate-card-in overflow-hidden rounded-2xl bg-white p-5 text-gray-900 shadow-sm lg:bg-[#1c1c1e] lg:text-white lg:shadow-xl lg:shadow-black/20 sm:p-6">
             <h2 className="text-lg font-semibold">Expenses</h2>
@@ -76,15 +118,25 @@ function History({ expenses }) {
                       <th className="pb-3 text-right font-medium">Amount</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {[...monthExpenses]
-                      .sort((a, b) => {
-                        const dateA = getExpenseDate(a);
-                        const dateB = getExpenseDate(b);
-                        return (dateB ? dateB.getTime() : 0) -
-                          (dateA ? dateA.getTime() : 0);
-                      })
-                      .map((expense) => {
+                  {dayGroups.map((group) => (
+                    <tbody key={group.dateKey}>
+                      <tr className="border-t border-gray-200 lg:border-gray-800">
+                        <td
+                          colSpan="3"
+                          className="py-3 pr-4 font-medium text-gray-900 lg:text-white"
+                        >
+                          {group.date
+                            ? group.date.toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                              })
+                            : "Recent"}
+                        </td>
+                        <td className="py-3 text-right font-bold text-gray-900 lg:text-white">
+                          Rs. {group.total}
+                        </td>
+                      </tr>
+                      {group.expenses.map((expense) => {
                         const date = getExpenseDate(expense);
                         const dateLabel = date
                           ? date.toLocaleDateString("en-US", {
@@ -113,7 +165,8 @@ function History({ expenses }) {
                           </tr>
                         );
                       })}
-                  </tbody>
+                    </tbody>
+                  ))}
                 </table>
               </div>
             )}
