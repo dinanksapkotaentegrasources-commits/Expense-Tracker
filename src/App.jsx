@@ -92,22 +92,19 @@ function App() {
     0,
   );
   const cashExpenses = expenses
-    .filter(
-      (expense) =>
-        expense.paymentType === "cash" &&
-        getMonthKey(expense) === currentMonth,
-    )
+    .filter((expense) => expense.paymentType === "cash")
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
   const paidShopExpenses = expenses
     .filter(
       (expense) =>
-        expense.paymentType === "shop" &&
-        expense.paid === true &&
-        expense.paidDate &&
-        expense.paidDate.slice(0, 7) === currentMonth,
+        expense.paymentType === "shop" && expense.paid === true,
     )
     .reduce((sum, expense) => sum + Number(expense.amount), 0);
-  const balance = totalIncome - cashExpenses - paidShopExpenses;
+  const allTimeIncome = income.reduce(
+    (sum, entry) => sum + Number(entry.amount),
+    0,
+  );
+  const balance = allTimeIncome - cashExpenses - paidShopExpenses;
   const shopDue = expenses
     .filter(
       (expense) =>
