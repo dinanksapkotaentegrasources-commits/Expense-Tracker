@@ -44,7 +44,7 @@ function SpendingChart({ expenses }) {
   }
 
   return (
-    <div className="h-[260px] w-full">
+    <div className="h-[260px] w-full text-gray-500 lg:text-gray-400">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
           <defs>
@@ -58,12 +58,12 @@ function SpendingChart({ expenses }) {
             dataKey="day"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#9ca3af", fontSize: 12 }}
+            tick={{ fill: "currentColor", fontSize: 12 }}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#9ca3af", fontSize: 12 }}
+            tick={{ fill: "currentColor", fontSize: 12 }}
             tickFormatter={(value) => `Rs.${value}`}
           />
           <Tooltip

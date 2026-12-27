@@ -43,7 +43,7 @@ function History({ expenses }) {
       <div className="space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-teal-300">
+            <p className="text-sm font-medium text-violet-700 lg:text-teal-300">
               {selectedYear} · {monthName}
             </p>
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
@@ -51,7 +51,7 @@ function History({ expenses }) {
             </h1>
           </div>
           <button
-            className="cursor-pointer rounded-xl border border-gray-700 px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+            className="cursor-pointer rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 lg:border-gray-700 lg:text-gray-300 lg:hover:bg-gray-800 lg:hover:text-white lg:focus-visible:ring-teal-400/20"
             onClick={() => setSelectedMonth(null)}
           >
             ← Back
@@ -59,15 +59,15 @@ function History({ expenses }) {
         </header>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.6fr)]">
-          <section className="animate-card-in overflow-hidden rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
+          <section className="animate-card-in overflow-hidden rounded-2xl bg-white p-5 text-gray-900 shadow-sm lg:bg-[#1c1c1e] lg:text-white lg:shadow-xl lg:shadow-black/20 sm:p-6">
             <h2 className="text-lg font-semibold">Expenses</h2>
             {monthExpenses.length === 0 ? (
-              <p className="mt-5 rounded-xl border border-dashed border-gray-700 py-8 text-center text-sm text-gray-500">
+              <p className="mt-5 rounded-xl border border-dashed border-gray-200 py-8 text-center text-sm text-gray-500 lg:border-gray-700">
                 No expenses in this month.
               </p>
             ) : (
               <div className="mt-5 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="w-full table-fixed text-left text-sm">
                   <thead className="text-gray-500">
                     <tr>
                       <th className="pb-3 pr-4 font-medium">Date</th>
@@ -96,18 +96,18 @@ function History({ expenses }) {
                         return (
                           <tr
                             key={expense.id}
-                            className="border-t border-gray-800"
+                            className="border-t border-gray-200 lg:border-gray-800"
                           >
-                            <td className="py-3 pr-4 text-gray-400">
+                            <td className="break-words py-3 pr-2 text-gray-500 lg:pr-4 lg:text-gray-400">
                               {dateLabel}
                             </td>
-                            <td className="py-3 pr-4 font-medium text-white">
+                            <td className="break-words py-3 pr-2 font-medium text-gray-900 lg:pr-4 lg:text-white">
                               {expense.title}
                             </td>
-                            <td className="py-3 pr-4 text-gray-400">
+                            <td className="break-words py-3 pr-2 text-gray-500 lg:pr-4 lg:text-gray-400">
                               {expense.category}
                             </td>
-                            <td className="py-3 text-right font-bold text-white">
+                            <td className="break-words py-3 text-right font-bold text-gray-900 lg:text-white">
                               Rs. {expense.amount}
                             </td>
                           </tr>
@@ -119,9 +119,9 @@ function History({ expenses }) {
             )}
           </section>
 
-          <section className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
+          <section className="animate-card-in rounded-2xl bg-white p-5 text-gray-900 shadow-sm lg:bg-[#1c1c1e] lg:text-white lg:shadow-xl lg:shadow-black/20 sm:p-6">
             <h2 className="text-lg font-semibold">Category chart</h2>
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
               Where this month&apos;s money went
             </p>
             <div className="mt-4">
@@ -138,13 +138,13 @@ function History({ expenses }) {
       <div className="space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-teal-300">Year overview</p>
+            <p className="text-sm font-medium text-violet-700 lg:text-teal-300">Year overview</p>
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
               {selectedYear}
             </h1>
           </div>
           <button
-            className="cursor-pointer rounded-xl border border-gray-700 px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+            className="cursor-pointer rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 lg:border-gray-700 lg:text-gray-300 lg:hover:bg-gray-800 lg:hover:text-white lg:focus-visible:ring-teal-400/20"
             onClick={() => setSelectedYear(null)}
           >
             ← Back
@@ -170,11 +170,11 @@ function History({ expenses }) {
             return (
               <button
                 key={month}
-                className="animate-card-in cursor-pointer rounded-2xl bg-[#1c1c1e] p-5 text-left shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+                className="animate-card-in cursor-pointer rounded-2xl bg-white p-5 text-left text-gray-900 shadow-sm transition hover:-translate-y-1 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 lg:bg-[#1c1c1e] lg:text-white lg:shadow-xl lg:shadow-black/20 lg:hover:bg-[#242424] lg:focus-visible:ring-teal-400/20"
                 onClick={() => setSelectedMonth(month)}
               >
-                <p className="text-sm text-gray-400">{monthName}</p>
-                <p className="mt-2 text-xl font-bold text-teal-300">
+                <p className="text-sm text-gray-500 lg:text-gray-400">{monthName}</p>
+                <p className="mt-2 text-xl font-bold text-violet-700 lg:text-teal-300">
                   Rs. {total}
                 </p>
               </button>
@@ -188,7 +188,7 @@ function History({ expenses }) {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm font-medium text-teal-300">Expense history</p>
+        <p className="text-sm font-medium text-violet-700 lg:text-teal-300">Expense history</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">History</h1>
       </header>
 
@@ -206,7 +206,7 @@ function History({ expenses }) {
           return (
             <button
               key={year}
-              className="animate-card-in cursor-pointer rounded-2xl bg-[#1c1c1e] p-5 text-left shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/20"
+              className="animate-card-in cursor-pointer rounded-2xl bg-white p-5 text-left text-gray-900 shadow-sm transition hover:-translate-y-1 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 lg:bg-[#1c1c1e] lg:text-white lg:shadow-xl lg:shadow-black/20 lg:hover:bg-[#242424] lg:focus-visible:ring-teal-400/20"
               onClick={() => setSelectedYear(year)}
             >
               <div className="flex items-center justify-between gap-3">
@@ -217,8 +217,8 @@ function History({ expenses }) {
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-sm text-gray-400">Total spent</p>
-              <p className="mt-1 text-2xl font-bold text-teal-300">
+              <p className="mt-3 text-sm text-gray-500 lg:text-gray-400">Total spent</p>
+              <p className="mt-1 text-2xl font-bold text-violet-700 lg:text-teal-300">
                 Rs. {total}
               </p>
             </button>

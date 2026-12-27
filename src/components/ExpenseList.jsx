@@ -3,7 +3,7 @@ import { getExpenseDate } from "../utils/expenseDate";
 function ExpenseList({ expenses, onDelete }) {
   if (expenses.length === 0) {
     return (
-      <div className="mt-5 rounded-2xl border border-dashed border-gray-700 px-6 py-10 text-center">
+      <div className="mt-5 rounded-2xl border border-dashed border-gray-200 px-6 py-10 text-center lg:border-gray-700">
         <p aria-hidden="true" className="text-5xl">🧺</p>
         <p className="mt-3 text-sm text-gray-400">
           No expenses yet. Add your first one!
@@ -40,13 +40,13 @@ function ExpenseList({ expenses, onDelete }) {
         return (
           <li
             key={e.id}
-            className="animate-row-in flex items-center gap-3 rounded-2xl bg-[#121212] p-4 transition duration-300 hover:-translate-y-0.5 hover:bg-[#242424] sm:p-5"
+            className="animate-row-in flex items-center gap-3 rounded-2xl bg-gray-50 p-4 transition duration-300 hover:-translate-y-0.5 hover:bg-violet-50 lg:bg-[#121212] lg:hover:bg-[#242424] sm:p-5"
           >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-400/10 text-2xl">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-2xl lg:bg-teal-400/10">
               <span aria-hidden="true">{icons[e.category]}</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-white">{e.title}</p>
+              <p className="truncate font-semibold text-gray-900 lg:text-white">{e.title}</p>
               <p className="mt-1 text-sm text-gray-500">
                 {e.category} · {dateLabel}
               </p>
@@ -59,7 +59,7 @@ function ExpenseList({ expenses, onDelete }) {
               )}
             </div>
             <div className="shrink-0 text-right">
-              <p className="font-bold text-white">Rs. {e.amount}</p>
+              <p className="font-bold text-gray-900 lg:text-white">Rs. {e.amount}</p>
               <button
                 className="mt-1 cursor-pointer rounded-lg px-2 py-1 text-sm font-medium text-red-400 transition duration-150 hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-400/20 active:scale-95"
                 onClick={() => {

@@ -54,7 +54,8 @@ function ExpenseChart({ expenses }) {
               <Label
                 value={`Rs. ${total}`}
                 position="center"
-                fill="#ffffff"
+                fill="#111827"
+                className="lg:fill-white"
                 fontSize={16}
                 fontWeight="bold"
               />
@@ -69,17 +70,30 @@ function ExpenseChart({ expenses }) {
           return (
             <div
               key={category.name}
-              className="flex items-center justify-between text-sm"
+              className="text-sm"
             >
-              <div className="flex items-center gap-2 text-gray-300">
+              <div className="flex items-center justify-between text-gray-600 lg:text-gray-300">
+                <div className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: category.color }}
                 />
                 {category.name}
+                </div>
+                <span className="font-medium text-gray-500 lg:text-gray-400">
+                  {percentage}%
+                </span>
               </div>
-              <span className="font-medium text-gray-400">{percentage}%</span>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100 lg:hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${percentage}%`,
+                    backgroundColor: category.color,
+                  }}
+                />
+              </div>
             </div>
           );
         })}

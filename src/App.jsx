@@ -139,8 +139,8 @@ function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#2f3035] px-3 py-4 text-white sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-[1400px] overflow-hidden rounded-2xl bg-[#121212] lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="min-h-screen overflow-x-hidden bg-[#f7f7fb] text-gray-900 lg:bg-[#2f3035] lg:text-white">
+      <div className="min-h-screen bg-[#f7f7fb] lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:bg-[#121212]">
         <Sidebar
           view={view}
           onDashboard={() => setView("dashboard")}
@@ -148,11 +148,13 @@ function App() {
           onHistory={() => setView("history")}
         />
 
-        <main className="min-w-0 p-4 sm:p-6 lg:p-8">
+        <main className="min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:h-screen lg:overflow-y-auto lg:p-8 lg:pb-8">
           {view === "history" ? (
-            <History expenses={expenses} income={income} />
+            <div className="px-4 pt-4 lg:px-0 lg:pt-0">
+              <History expenses={expenses} income={income} />
+            </div>
           ) : view === "add" ? (
-            <div className="mx-auto max-w-xl">
+            <div className="mx-auto max-w-xl px-4 pt-4 lg:px-0 lg:pt-0">
               <AddExpense
                 balance={balance}
                 onAdd={(expense) =>
@@ -165,7 +167,16 @@ function App() {
             </div>
           ) : (
             <div id="dashboard">
-          <header className="mb-6">
+          <header className="bg-gradient-to-br from-violet-600 to-purple-700 px-5 pb-14 pt-8 text-center text-white lg:hidden">
+            <p className="text-sm font-medium text-violet-100">
+              {getMonthLabel(currentMonth)}
+            </p>
+            <p className="mt-5 text-sm text-violet-100">My money</p>
+            <p className="mt-1 text-4xl font-bold">Rs. {balance}</p>
+          </header>
+
+          <div className="-mt-7 rounded-t-[28px] bg-[#f7f7fb] px-4 pt-5 pb-0 lg:mt-0 lg:rounded-none lg:bg-transparent lg:p-0">
+          <header className="mb-6 hidden lg:block">
             <p className="text-sm font-medium text-teal-300">
               {getMonthLabel(currentMonth)}
             </p>
@@ -174,16 +185,31 @@ function App() {
             </h1>
           </header>
 
-          <div className="mb-5 grid gap-4 sm:grid-cols-2">
-            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
+          <div className="mb-5 grid grid-cols-2 gap-3 lg:hidden">
+            <div className="animate-card-in rounded-2xl bg-white p-4 shadow-sm">
+              <p className="text-xs text-gray-500">Money added</p>
+              <p className="mt-2 text-lg font-bold text-violet-700">
+                Rs. {totalIncome}
+              </p>
+            </div>
+            <div className="animate-card-in rounded-2xl bg-white p-4 shadow-sm">
+              <p className="text-xs text-gray-500">Spent this month</p>
+              <p className="mt-2 text-lg font-bold text-violet-700">
+                Rs. {allTimeTotal}
+              </p>
+            </div>
+          </div>
+
+          <div className="mb-5 grid gap-4 lg:grid-cols-2">
+            <div className="hidden animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:block lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
               <p className="text-sm text-gray-400">My money</p>
-              <p className="mt-2 text-2xl font-bold text-teal-300">
+              <p className="mt-2 text-2xl font-bold text-violet-700 lg:text-teal-300">
                 Rs. {balance}
               </p>
             </div>
-            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
-              <p className="text-sm text-gray-400">Shop due</p>
-              <p className="mt-2 text-2xl font-bold text-amber-300">
+            <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
+              <p className="text-sm text-gray-500 lg:text-gray-400">Shop due</p>
+              <p className="mt-2 text-2xl font-bold text-amber-600 lg:text-amber-300">
                 Rs. {shopDue}
               </p>
             </div>
@@ -219,44 +245,44 @@ function App() {
             />
           </div>
 
-          <div className="mb-5 grid gap-4 sm:grid-cols-3">
-            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
-              <p className="text-sm text-gray-400">Spent today</p>
-              <p className="mt-2 text-2xl font-bold text-teal-300">
+          <div className="mb-5 grid gap-4 lg:grid-cols-3">
+            <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
+              <p className="text-sm text-gray-500 lg:text-gray-400">Spent today</p>
+              <p className="mt-2 text-2xl font-bold text-violet-700 lg:text-teal-300">
                 Rs. {spentToday}
               </p>
             </div>
-            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
-              <p className="text-sm text-gray-400">Last 7 days</p>
-              <p className="mt-2 text-2xl font-bold text-teal-300">
+            <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
+              <p className="text-sm text-gray-500 lg:text-gray-400">Last 7 days</p>
+              <p className="mt-2 text-2xl font-bold text-violet-700 lg:text-teal-300">
                 Rs. {spentLastSevenDays}
               </p>
             </div>
-            <div className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20">
-              <p className="text-sm text-gray-400">Highest category</p>
-              <p className="mt-2 text-xl font-bold text-teal-300">
+            <div className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20">
+              <p className="text-sm text-gray-500 lg:text-gray-400">Highest category</p>
+              <p className="mt-2 text-xl font-bold text-violet-700 lg:text-teal-300">
                 {highestCategory.name}
               </p>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-gray-500 lg:text-gray-500">
                 Rs. {highestCategory.amount}
               </p>
             </div>
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.75fr)]">
-            <section className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
+            <section className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20 sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">Spending summary</h2>
-                  <p className="mt-1 text-sm text-gray-400">
+                  <h2 className="text-lg font-semibold text-gray-900 lg:text-white">Spending summary</h2>
+                  <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
                     Daily spending for the last 7 days
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-500 lg:text-gray-400">
                     This month total
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-teal-300">
+                  <p className="mt-1 text-2xl font-bold text-violet-700 lg:text-teal-300">
                     Rs. {allTimeTotal}
                   </p>
                 </div>
@@ -266,9 +292,9 @@ function App() {
               </div>
             </section>
 
-            <section className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6">
-              <h2 className="text-lg font-semibold">Expenditure</h2>
-              <p className="mt-1 text-sm text-gray-400">
+            <section className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20 sm:p-6">
+              <h2 className="text-lg font-semibold text-gray-900 lg:text-white">Expenditure</h2>
+              <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
                 Spending by category
               </p>
               <div className="mt-4">
@@ -279,16 +305,16 @@ function App() {
 
           <div className="mt-5">
             <section
-              className="animate-card-in rounded-2xl bg-[#1c1c1e] p-5 shadow-xl shadow-black/20 sm:p-6"
+              className="animate-card-in rounded-2xl bg-white p-5 shadow-sm lg:bg-[#1c1c1e] lg:shadow-xl lg:shadow-black/20 sm:p-6"
               id="transactions"
             >
-              <h2 className="text-lg font-semibold">Recent expenses</h2>
-              <p className="mt-1 text-sm text-gray-400">
+              <h2 className="text-lg font-semibold text-gray-900 lg:text-white">Recent expenses</h2>
+              <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
                 Your newest transactions first
               </p>
               <div className="mt-5">
                 <input
-                  className="mb-4 w-full rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none transition placeholder:text-gray-600 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
+                  className="mb-4 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-violet-500 focus:ring-4 focus:ring-violet-100 lg:border-gray-700 lg:bg-[#121212] lg:text-white lg:placeholder:text-gray-600 lg:focus:border-teal-400 lg:focus:ring-teal-400/10"
                   type="search"
                   placeholder="Search expenses..."
                   value={search}
@@ -306,6 +332,7 @@ function App() {
               </div>
             </section>
 
+          </div>
           </div>
             </div>
           )}
