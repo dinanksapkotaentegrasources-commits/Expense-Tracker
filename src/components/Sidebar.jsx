@@ -1,4 +1,10 @@
-function Sidebar({ view, onDashboard, onAddExpense, onHistory }) {
+function Sidebar({
+  view,
+  onDashboard,
+  onAddExpense,
+  onHistory,
+  onLogOut,
+}) {
   return (
     <aside className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] lg:sticky lg:top-0 lg:h-screen lg:border-t-0 lg:border-r lg:border-gray-800 lg:bg-[#121212] lg:px-6 lg:pb-6 lg:pt-6 lg:shadow-none">
       <div className="lg:sticky lg:top-8">
@@ -53,6 +59,13 @@ function Sidebar({ view, onDashboard, onAddExpense, onHistory }) {
           >
             <span aria-hidden="true" className="text-xl lg:text-base">◷</span>
             History
+          </button>
+          <button
+            className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs font-medium text-gray-500 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 lg:flex-none lg:flex-row lg:gap-3 lg:px-4 lg:py-3 lg:text-sm lg:focus-visible:ring-teal-300 lg:text-gray-400 lg:hover:bg-gray-800 lg:hover:text-white"
+            onClick={() => onLogOut()}
+          >
+            <span aria-hidden="true" className="text-xl lg:text-base">↪</span>
+            Log out
           </button>
         </nav>
       </div>

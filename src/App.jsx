@@ -8,6 +8,7 @@ import ExpenseChart from "./components/ExpenseChart";
 import AddMoney from "./components/AddMoney";
 import ShopSection from "./components/ShopSection";
 import History from "./components/History";
+import { supabase } from "./supabaseClient";
 import {
   getExpenseDateKey,
   getDateString,
@@ -15,26 +16,53 @@ import {
   getMonthLabel,
 } from "./utils/expenseDate";
 
-function App() {
-  const [expenses, setExpenses] = useState(() => {
-    try {
-      const saved = localStorage.getItem("expenses");
-      const parsed = saved ? JSON.parse(saved) : [];
-      const validExpense = (expense) =>
-        expense &&
-        typeof expense === "object" &&
-        Number.isFinite(Number(expense.id)) &&
-        typeof expense.title === "string" &&
-        Number.isFinite(Number(expense.amount)) &&
-        ["Food", "Travel", "Bills", "Canteen"].includes(expense.category);
+// Convert Supabase column names to the field names used by the components.
+function toAppExpense(row) {
+  return {
+    id: Number(row.id),
+    title: row.title,
+    amount: Number(row.amount),
+    category: row.category,
+    date: row.date,
+    paymentType: row.payment_type,
+    paid: row.paid,
+    paidDate: row.paid_date,
+  };
+}
 
-      return Array.isArray(parsed) && parsed.every(validExpense)
-        ? parsed
-        : [];
-    } catch {
-      return [];
-    }
-  });
+function toDatabaseExpense(expense) {
+  return {
+    id: expense.id,
+    title: expense.title,
+    amount: expense.amount,
+    category: expense.category,
+    date: expense.date,
+    payment_type: expense.paymentType,
+    paid: expense.paid ?? false,
+    paid_date: expense.paidDate ?? null,
+  };
+}
+
+function toAppIncome(row) {
+  return {
+    id: Number(row.id),
+    amount: Number(row.amount),
+    note: row.note,
+    date: row.date,
+  };
+}
+
+function toDatabaseIncome(entry) {
+  return {
+    id: entry.id,
+    amount: entry.amount,
+    note: entry.note ?? null,
+    date: entry.date,
+  };
+}
+
+function App({ user }) {
+  const [expenses, setExpenses] = useState([]);
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [view, setView] = useState("dashboard");
@@ -45,35 +73,70 @@ function App() {
     getDateString(new Date()),
   );
   const currentDateRef = useRef(currentDateKey);
-  const [income, setIncome] = useState(() => {
-    try {
-      const saved = localStorage.getItem("income");
-      const parsed = saved ? JSON.parse(saved) : [];
-      const validIncome = (entry) =>
-        entry &&
-        typeof entry === "object" &&
-        Number.isFinite(Number(entry.id)) &&
-        Number.isFinite(Number(entry.amount)) &&
-        Number(entry.amount) > 0 &&
-        (entry.note === undefined || typeof entry.note === "string");
-
-      return Array.isArray(parsed) && parsed.every(validIncome)
-        ? parsed
-        : [];
-    } catch {
-      return [];
-    }
-  });
+  const [income, setIncome] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [dataError, setDataError] = useState("");
+  const [oldData, setOldData] = useState(null);
+  const [isImporting, setIsImporting] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("expenses", JSON.stringify(expenses));
-  }, [expenses]);
+    let active = true;
 
-  useEffect(() => {
-    localStorage.setItem("income", JSON.stringify(income));
-  }, [income]);
+    const loadData = async () => {
+      const [expenseResult, incomeResult] = await Promise.all([
+        supabase
+          .from("expenses")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("id", { ascending: false }),
+        supabase
+          .from("income")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("id", { ascending: false }),
+      ]);
 
-  useEffect(() => {
+      if (!active) return;
+
+      if (expenseResult.error || incomeResult.error) {
+        setLoadError(
+          expenseResult.error?.message ||
+            incomeResult.error?.message ||
+            "Could not load your data.",
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      setExpenses(expenseResult.data.map(toAppExpense));
+      setIncome(incomeResult.data.map(toAppIncome));
+
+      try {
+        const savedExpenses = JSON.parse(
+          localStorage.getItem("expenses") || "[]",
+        );
+        const savedIncome = JSON.parse(
+          localStorage.getItem("income") || "[]",
+        );
+        if (
+          (Array.isArray(savedExpenses) && savedExpenses.length > 0) ||
+          (Array.isArray(savedIncome) && savedIncome.length > 0)
+        ) {
+          setOldData({
+            expenses: Array.isArray(savedExpenses) ? savedExpenses : [],
+            income: Array.isArray(savedIncome) ? savedIncome : [],
+          });
+        }
+      } catch {
+        setOldData(null);
+      }
+
+      setIsLoading(false);
+    };
+
+    loadData();
+
     const intervalId = setInterval(() => {
       const nextDateKey = getDateString(new Date());
       if (currentDateRef.current !== nextDateKey) {
@@ -83,8 +146,141 @@ function App() {
       }
     }, 60000);
 
-    return () => clearInterval(intervalId);
-  }, []);
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [user.id]);
+
+  const handleAddExpense = async (expense) => {
+    const { error } = await supabase
+      .from("expenses")
+      .insert(toDatabaseExpense(expense));
+
+    if (error) {
+      setDataError(error.message);
+      return;
+    }
+
+    setExpenses((currentExpenses) => [...currentExpenses, expense]);
+  };
+
+  const handleDeleteExpense = async (id) => {
+    const { error } = await supabase
+      .from("expenses")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      setDataError(error.message);
+      return;
+    }
+
+    setExpenses((currentExpenses) =>
+      currentExpenses.filter((expense) => expense.id !== id),
+    );
+  };
+
+  const handleAddMoney = async (entry) => {
+    const { error } = await supabase
+      .from("income")
+      .insert(toDatabaseIncome(entry));
+
+    if (error) {
+      setDataError(error.message);
+      return;
+    }
+
+    setIncome((currentIncome) => [...currentIncome, entry]);
+  };
+
+  const handleUndoIncome = async (id) => {
+    const { error } = await supabase
+      .from("income")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      setDataError(error.message);
+      return;
+    }
+
+    setIncome((currentIncome) =>
+      currentIncome.filter((entry) => entry.id !== id),
+    );
+  };
+
+  const handlePayAll = async () => {
+    const paidDate = getDateString(new Date());
+    const { error } = await supabase
+      .from("expenses")
+      .update({ paid: true, paid_date: paidDate })
+      .eq("user_id", user.id)
+      .eq("payment_type", "shop")
+      .eq("paid", false);
+
+    if (error) {
+      setDataError(error.message);
+      return;
+    }
+
+    setExpenses((currentExpenses) =>
+      currentExpenses.map((expense) =>
+        expense.paymentType === "shop" && expense.paid !== true
+          ? { ...expense, paid: true, paidDate }
+          : expense,
+      ),
+    );
+  };
+
+  const handleImport = async () => {
+    if (!oldData) return;
+
+    setIsImporting(true);
+    setDataError("");
+
+    const expenseRequest =
+      oldData.expenses.length > 0
+        ? supabase
+            .from("expenses")
+            .insert(oldData.expenses.map(toDatabaseExpense))
+        : Promise.resolve({ error: null });
+    const incomeRequest =
+      oldData.income.length > 0
+        ? supabase
+            .from("income")
+            .insert(oldData.income.map(toDatabaseIncome))
+        : Promise.resolve({ error: null });
+
+    const [expenseResult, incomeResult] = await Promise.all([
+      expenseRequest,
+      incomeRequest,
+    ]);
+
+    setIsImporting(false);
+
+    if (expenseResult.error || incomeResult.error) {
+      setDataError(
+        expenseResult.error?.message ||
+          incomeResult.error?.message ||
+          "Could not import old data.",
+      );
+      return;
+    }
+
+    setExpenses(oldData.expenses);
+    setIncome(oldData.income);
+    localStorage.removeItem("expenses");
+    localStorage.removeItem("income");
+    setOldData(null);
+  };
+
+  const handleLogOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) setDataError(error.message);
+  };
 
   const currentMonth = currentDateKey.slice(0, 7);
   const currentMonthExpenses = expenses.filter(
@@ -144,6 +340,22 @@ function App() {
     { name: "No expenses", amount: 0 },
   );
 
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f7f7fb] text-gray-700">
+        Loading...
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f7f7fb] px-4 text-center text-red-600">
+        Could not load your data. {loadError}
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f7f7fb] text-gray-900 lg:bg-[#2f3035] lg:text-white">
       <div className="min-h-screen bg-[#f7f7fb] lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:bg-[#121212]">
@@ -152,9 +364,28 @@ function App() {
           onDashboard={() => setView("dashboard")}
           onAddExpense={() => setView("add")}
           onHistory={() => setView("history")}
+          onLogOut={handleLogOut}
         />
 
         <main className="min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:h-screen lg:overflow-y-auto lg:p-8 lg:pb-8">
+          {dataError && (
+            <p className="mb-4 text-sm text-red-600" role="alert">
+              {dataError}
+            </p>
+          )}
+          {oldData && expenses.length === 0 && income.length === 0 && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+              <span>Old local data found. Import it to your account?</span>
+              <button
+                className="rounded-lg bg-violet-600 px-3 py-2 font-medium text-white disabled:opacity-60"
+                type="button"
+                disabled={isImporting}
+                onClick={handleImport}
+              >
+                {isImporting ? "Importing..." : "Import my old data"}
+              </button>
+            </div>
+          )}
           {view === "history" ? (
             <div className="px-4 pt-4 lg:px-0 lg:pt-0">
               <History expenses={expenses} income={income} />
@@ -166,12 +397,7 @@ function App() {
                 currentDate={currentDateKey}
                 date={expenseDate}
                 onDateChange={setExpenseDate}
-                onAdd={(expense) =>
-                  setExpenses((currentExpenses) => [
-                    ...currentExpenses,
-                    expense,
-                  ])
-                }
+                onAdd={handleAddExpense}
               />
             </div>
           ) : (
@@ -226,31 +452,15 @@ function App() {
 
           <div className="mb-5 grid gap-5 xl:grid-cols-2">
             <AddMoney
-              onAdd={(entry) => {
-                setIncome((currentIncome) => [...currentIncome, entry]);
-              }}
-              onUndo={(id) =>
-                setIncome((currentIncome) =>
-                  currentIncome.filter((entry) => entry.id !== id),
-                )
-              }
+              onAdd={handleAddMoney}
+              onUndo={handleUndoIncome}
               currentMonthIncome={currentMonthIncome}
               balance={balance}
             />
             <ShopSection
               expenses={expenses}
               balance={balance}
-              onPayAll={() => {
-                const now = new Date();
-                const paidDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-                setExpenses((currentExpenses) =>
-                  currentExpenses.map((expense) =>
-                    expense.paymentType === "shop" && expense.paid !== true
-                      ? { ...expense, paid: true, paidDate }
-                      : expense,
-                  ),
-                );
-              }}
+              onPayAll={handlePayAll}
             />
           </div>
 
@@ -329,11 +539,7 @@ function App() {
                 <Filter selected={filter} onSelect={setFilter} />
                 <ExpenseList
                   expenses={visible}
-                  onDelete={(id) =>
-                    setExpenses((currentExpenses) =>
-                      currentExpenses.filter((e) => e.id !== id),
-                    )
-                  }
+                  onDelete={handleDeleteExpense}
                 />
               </div>
             </section>
