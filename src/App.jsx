@@ -273,7 +273,7 @@ function App() {
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.75fr)]">
-            <section className="animate-card-in rounded-2xl bg-white p-3 shadow-sm sm:p-5 lg:bg-[#1c1c1e] lg:p-5 lg:shadow-xl lg:shadow-black/20">
+            <section className="animate-card-in rounded-2xl bg-white p-3 shadow-sm sm:p-5 lg:bg-[#1c1c1e] lg:p-6 lg:shadow-xl lg:shadow-black/20">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 lg:text-white">Spending summary</h2>

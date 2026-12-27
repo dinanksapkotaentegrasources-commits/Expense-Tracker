@@ -48,7 +48,15 @@ function SpendingChart({ expenses, month }) {
     (highest, day) => (day.amount > highest.amount ? day : highest),
     { day: "1", amount: 0 },
   );
-  const mobileTicks = [1, 5, 10, 15, 20, 25, lastDay]
+  const mobileTicks = [
+    1,
+    5,
+    10,
+    15,
+    20,
+    ...(lastDay >= 30 ? [25] : []),
+    lastDay,
+  ]
     .filter((day, index, ticks) => ticks.indexOf(day) === index)
     .map(String);
   const monthLabel = new Date(year, monthNumber - 1, 1).toLocaleDateString(

@@ -90,7 +90,7 @@ function History({ expenses }) {
           </button>
         </header>
 
-        <section className="animate-card-in rounded-2xl bg-white p-3 text-gray-900 shadow-sm sm:p-5 lg:bg-[#1c1c1e] lg:p-5 lg:text-white lg:shadow-xl lg:shadow-black/20">
+        <section className="animate-card-in rounded-2xl bg-white p-3 text-gray-900 shadow-sm sm:p-5 lg:bg-[#1c1c1e] lg:p-6 lg:text-white lg:shadow-xl lg:shadow-black/20">
           <h2 className="text-lg font-semibold">Spending summary</h2>
           <p className="mt-1 text-sm text-gray-500 lg:text-gray-400">
             Daily spending for this month
