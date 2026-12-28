@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.expense_tracker_ashen_eight_75.twa",
+        "sha256_cert_fingerprints": ["25:C5:B9:A7:CA:C0:F0:2F:2D:81:4E:D8:CE:F7:04:5E:9D:B5:5F:7A:E6:5F:BD:C5:6A:08:A1:71:56:48:5C:50"]
+      }
+    }]
