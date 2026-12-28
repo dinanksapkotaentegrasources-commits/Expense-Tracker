@@ -32,30 +32,30 @@ function Login() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f7fb] px-4 py-8 text-gray-900">
-      <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-violet-700">
+    <main className="flex min-h-screen items-center justify-center bg-[#121212] px-4 py-8 text-white">
+      <section className="w-full max-w-md rounded-2xl bg-[#1c1c1e] p-6 shadow-xl shadow-black/20 sm:p-8">
+        <h1 className="text-2xl font-bold text-teal-300">
           Expense Tracker
         </h1>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-gray-400">
           {isSignUp ? "Create your account" : "Log in to your account"}
         </p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-gray-300">
             Email
             <input
-              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+              className="mt-1.5 w-full rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none placeholder:text-gray-600 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
             />
           </label>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-gray-300">
             Password
             <input
-              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+              className="mt-1.5 w-full rounded-xl border border-gray-700 bg-[#121212] px-4 py-3 text-white outline-none placeholder:text-gray-600 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -69,13 +69,13 @@ function Login() {
             </p>
           )}
           {message && (
-            <p className="text-sm text-violet-700" role="status">
+            <p className="text-sm text-teal-300" role="status">
               {message}
             </p>
           )}
 
           <button
-            className="w-full rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl bg-teal-400 px-4 py-3 font-semibold text-gray-950 transition hover:bg-teal-300 disabled:cursor-not-allowed disabled:opacity-60"
             type="submit"
             disabled={loading}
           >
@@ -84,7 +84,7 @@ function Login() {
         </form>
 
         <button
-          className="mt-5 w-full text-sm font-medium text-violet-700 hover:text-violet-800"
+          className="mt-5 w-full text-sm font-medium text-teal-300 hover:text-teal-200"
           type="button"
           onClick={() => {
             setIsSignUp((current) => !current);

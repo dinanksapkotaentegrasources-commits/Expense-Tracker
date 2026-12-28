@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Expense Tracker',
         short_name: 'Expense Tracker',
         description: 'Track expenses and money offline.',
-        theme_color: '#7c3aed',
-        background_color: '#f7f7fb',
+        theme_color: '#121212',
+        background_color: '#121212',
         display: 'standalone',
         icons: [
           {

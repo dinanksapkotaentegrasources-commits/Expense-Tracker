@@ -31,7 +31,7 @@ function Root() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7f7fb] text-gray-700">
+      <main className="flex min-h-screen items-center justify-center bg-[#121212] text-gray-400">
         Loading...
       </main>
     );

@@ -84,17 +84,17 @@ function SpendingChart({ expenses, month }) {
   }
 
   return (
-    <div className="w-full text-gray-500 lg:text-gray-400">
+    <div className="w-full text-gray-400">
       <div className="mb-4 grid grid-cols-2 gap-2 lg:hidden">
-        <div className="rounded-xl bg-violet-50 px-3 py-2 text-gray-700">
-          <p className="text-xs text-gray-500">Total</p>
-          <p className="mt-1 text-sm font-bold text-violet-700">
+        <div className="rounded-xl bg-[#121212] px-3 py-2 text-gray-300">
+          <p className="text-xs text-gray-400">Total</p>
+          <p className="mt-1 text-sm font-bold text-teal-300">
             Rs. {total}
           </p>
         </div>
-        <div className="rounded-xl bg-violet-50 px-3 py-2 text-gray-700">
-          <p className="text-xs text-gray-500">Highest day</p>
-          <p className="mt-1 text-sm font-bold text-violet-700">
+        <div className="rounded-xl bg-[#121212] px-3 py-2 text-gray-300">
+          <p className="text-xs text-gray-400">Highest day</p>
+          <p className="mt-1 text-sm font-bold text-teal-300">
             {highestDayLabel} · Rs. {highestDay.amount}
           </p>
         </div>
@@ -119,18 +119,18 @@ function SpendingChart({ expenses, month }) {
             >
               <stop
                 offset="0%"
-                stopColor={isMobile ? "#8b5cf6" : "#2dd4bf"}
+                stopColor="#2dd4bf"
                 stopOpacity={isMobile ? 0.35 : 0.45}
               />
               <stop
                 offset="100%"
-                stopColor={isMobile ? "#8b5cf6" : "#2dd4bf"}
+                stopColor="#2dd4bf"
                 stopOpacity={0}
               />
             </linearGradient>
           </defs>
           <CartesianGrid
-            stroke={isMobile ? "#d1d5db" : "#3f3f46"}
+            stroke="#3f3f46"
             strokeDasharray="4 4"
             vertical={false}
           />
@@ -154,7 +154,7 @@ function SpendingChart({ expenses, month }) {
           <Tooltip
             trigger="axis"
             cursor={{
-              stroke: isMobile ? "#8b5cf6" : "#5eead4",
+              stroke: isMobile ? "#5eead4" : "#5eead4",
               strokeDasharray: "4 4",
             }}
             formatter={(value) => [`Rs. ${value}`, "Spent"]}
@@ -173,7 +173,7 @@ function SpendingChart({ expenses, month }) {
             }
             contentStyle={{
               background: "#121212",
-              border: `1px solid ${isMobile ? "#8b5cf6" : "#3f3f46"}`,
+              border: "1px solid #3f3f46",
               borderRadius: "12px",
               color: "#fff",
               fontSize: isMobile ? "12px" : undefined,
@@ -181,12 +181,12 @@ function SpendingChart({ expenses, month }) {
             labelStyle={
               isMobile ? { color: "#fff", fontWeight: 600 } : undefined
             }
-            itemStyle={isMobile ? { color: "#c4b5fd" } : undefined}
+            itemStyle={isMobile ? { color: "#5eead4" } : undefined}
           />
           <Area
             type="monotone"
             dataKey="amount"
-            stroke={isMobile ? "#8b5cf6" : "#2dd4bf"}
+            stroke="#2dd4bf"
             strokeWidth={3}
             fill={
               isMobile
