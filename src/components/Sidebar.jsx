@@ -1,3 +1,11 @@
+import {
+  History as HistoryIcon,
+  LayoutDashboard,
+  LogOut,
+  Plus,
+  Wallet,
+} from "lucide-react";
+
 function Sidebar({
   view,
   onDashboard,
@@ -13,7 +21,7 @@ function Sidebar({
             aria-hidden="true"
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-400/15 text-xl"
           >
-            💸
+            <Wallet aria-hidden="true" className="h-5 w-5" />
           </span>
           <div>
             <p className="font-bold">Expense Tracker</p>
@@ -29,7 +37,10 @@ function Sidebar({
             }`}
             onClick={() => onDashboard()}
           >
-            <span aria-hidden="true" className="text-xl lg:text-base">▦</span>
+            <LayoutDashboard
+              aria-hidden="true"
+              className="h-5 w-5 lg:h-4 lg:w-4"
+            />
             Dashboard
           </button>
           <button
@@ -46,7 +57,10 @@ function Sidebar({
                 : "bg-violet-600 text-white lg:bg-transparent lg:text-gray-400"
               }`}
             >
-              ＋
+              <Plus
+                aria-hidden="true"
+                className="h-8 w-8 lg:h-4 lg:w-4"
+              />
             </span>
             <span className="-mt-5 lg:mt-0">Add</span>
           </button>
@@ -57,14 +71,20 @@ function Sidebar({
             }`}
             onClick={() => onHistory()}
           >
-            <span aria-hidden="true" className="text-xl lg:text-base">◷</span>
+            <HistoryIcon
+              aria-hidden="true"
+              className="h-5 w-5 lg:h-4 lg:w-4"
+            />
             History
           </button>
           <button
-            className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs font-medium text-gray-500 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 lg:flex-none lg:flex-row lg:gap-3 lg:px-4 lg:py-3 lg:text-sm lg:focus-visible:ring-teal-300 lg:text-gray-400 lg:hover:bg-gray-800 lg:hover:text-white"
+            className="hidden min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs font-medium text-gray-500 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 lg:flex lg:flex-none lg:flex-row lg:gap-3 lg:px-4 lg:py-3 lg:text-sm lg:focus-visible:ring-teal-300 lg:text-gray-400 lg:hover:bg-gray-800 lg:hover:text-white"
             onClick={() => onLogOut()}
           >
-            <span aria-hidden="true" className="text-xl lg:text-base">↪</span>
+            <LogOut
+              aria-hidden="true"
+              className="h-5 w-5 lg:h-4 lg:w-4"
+            />
             Log out
           </button>
         </nav>

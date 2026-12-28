@@ -8,6 +8,7 @@ import ExpenseChart from "./components/ExpenseChart";
 import AddMoney from "./components/AddMoney";
 import ShopSection from "./components/ShopSection";
 import History from "./components/History";
+import { LogOut } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import {
   getExpenseDateKey,
@@ -59,6 +60,19 @@ function toDatabaseIncome(entry) {
     note: entry.note ?? null,
     date: entry.date,
   };
+}
+
+function MobileLogOutButton({ onLogOut, className = "" }) {
+  return (
+    <button
+      aria-label="Log out"
+      className={`flex h-11 w-11 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-4 active:scale-95 ${className}`}
+      type="button"
+      onClick={onLogOut}
+    >
+      <LogOut aria-hidden="true" className="h-5 w-5" />
+    </button>
+  );
 }
 
 function App({ user }) {
@@ -387,11 +401,23 @@ function App({ user }) {
             </div>
           )}
           {view === "history" ? (
-            <div className="px-4 pt-4 lg:px-0 lg:pt-0">
+            <div className="px-4 pt-[calc(1rem+env(safe-area-inset-top))] lg:px-0 lg:pt-0">
+              <div className="mb-4 flex min-h-11 justify-end lg:hidden">
+                <MobileLogOutButton
+                  className="bg-violet-100 text-violet-700 focus-visible:ring-violet-200"
+                  onLogOut={handleLogOut}
+                />
+              </div>
               <History expenses={expenses} income={income} />
             </div>
           ) : view === "add" ? (
-            <div className="mx-auto max-w-xl px-4 pt-4 lg:px-0 lg:pt-0">
+            <div className="mx-auto max-w-xl px-4 pt-[calc(1rem+env(safe-area-inset-top))] lg:px-0 lg:pt-0">
+              <div className="mb-4 flex min-h-11 justify-end lg:hidden">
+                <MobileLogOutButton
+                  className="bg-violet-100 text-violet-700 focus-visible:ring-violet-200"
+                  onLogOut={handleLogOut}
+                />
+              </div>
               <AddExpense
                 balance={balance}
                 currentDate={currentDateKey}
@@ -402,7 +428,11 @@ function App({ user }) {
             </div>
           ) : (
             <div id="dashboard">
-          <header className="bg-gradient-to-br from-violet-600 to-purple-700 px-5 pb-14 pt-8 text-center text-white lg:hidden">
+          <header className="relative bg-gradient-to-br from-violet-600 to-purple-700 px-5 pb-14 pt-[calc(2rem+env(safe-area-inset-top))] text-center text-white lg:hidden">
+            <MobileLogOutButton
+              className="absolute right-5 top-[calc(1rem+env(safe-area-inset-top))] bg-white/15 text-white focus-visible:ring-white/40"
+              onLogOut={handleLogOut}
+            />
             <p className="text-sm font-medium text-violet-100">
               {getMonthLabel(currentMonth)}
             </p>

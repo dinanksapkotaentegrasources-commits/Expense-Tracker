@@ -5,6 +5,7 @@ import {
   getExpenseDate,
   getExpenseDateKey,
 } from "../utils/expenseDate";
+import { ArrowLeft } from "lucide-react";
 
 function History({ expenses }) {
   const [selectedYear, setSelectedYear] = useState(null);
@@ -86,7 +87,8 @@ function History({ expenses }) {
             className="cursor-pointer rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 lg:border-gray-700 lg:text-gray-300 lg:hover:bg-gray-800 lg:hover:text-white lg:focus-visible:ring-teal-400/20"
             onClick={() => setSelectedMonth(null)}
           >
-            ← Back
+            <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" />
+            Back
           </button>
         </header>
 
@@ -200,7 +202,8 @@ function History({ expenses }) {
             className="cursor-pointer rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 lg:border-gray-700 lg:text-gray-300 lg:hover:bg-gray-800 lg:hover:text-white lg:focus-visible:ring-teal-400/20"
             onClick={() => setSelectedYear(null)}
           >
-            ← Back
+            <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" />
+            Back
           </button>
         </header>
 
