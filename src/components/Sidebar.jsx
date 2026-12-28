@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   LogOut,
   Plus,
-  Wallet,
 } from "lucide-react";
 
 function Sidebar({
@@ -17,12 +16,11 @@ function Sidebar({
     <aside className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-800 bg-[#121212] px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] lg:sticky lg:top-0 lg:h-screen lg:border-t-0 lg:border-r lg:px-6 lg:pb-6 lg:pt-6 lg:shadow-none">
       <div className="lg:sticky lg:top-8">
         <div className="hidden items-center gap-3 lg:flex">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-400/15 text-xl"
-          >
-            <Wallet aria-hidden="true" className="h-5 w-5" />
-          </span>
+          <img
+            src="/logo.png"
+            alt="Expense Tracker logo"
+            className="h-10 w-10 rounded-xl object-cover"
+          />
           <div>
             <p className="font-bold">Expense Tracker</p>
             <p className="text-xs text-gray-500">Money dashboard</p>

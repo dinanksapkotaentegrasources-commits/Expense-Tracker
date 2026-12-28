@@ -34,6 +34,11 @@ function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#121212] px-4 py-8 text-white">
       <section className="w-full max-w-md rounded-2xl bg-[#1c1c1e] p-6 shadow-xl shadow-black/20 sm:p-8">
+        <img
+          src="/logo.png"
+          alt="Expense Tracker logo"
+          className="mx-auto mb-4 h-16 w-16 rounded-xl object-cover"
+        />
         <h1 className="text-2xl font-bold text-teal-300">
           Expense Tracker
         </h1>
